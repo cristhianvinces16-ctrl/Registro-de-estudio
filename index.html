@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estudio">
+<title>Registro de estudio del bimestre</title>
+<style>
+:root{--bg:#f3f7fc;--card:#fff;--ink:#12263f;--mute:#5b6f88;--line:#d5e0ee;--acc:#1f5fbf;--accsoft:#e3eefc;
+--l0:#e8edf4;--l1:#f6d9b0;--l2:#bcd6f5;--l3:#6ea3e6;--l4:#1f5fbf;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1624;--card:#13243a;--ink:#e6eefa;--mute:#93a7c2;--line:#25405f;--acc:#6ea3e6;--accsoft:#183456;--l0:#1b2d45;--l1:#7a5a2c;--l2:#2d5688;--l3:#3f7cc8;--l4:#79aef0}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1624;--card:#13243a;--ink:#e6eefa;--mute:#93a7c2;--line:#25405f;--acc:#6ea3e6;--accsoft:#183456;--l0:#1b2d45;--l1:#7a5a2c;--l2:#2d5688;--l3:#3f7cc8;--l4:#79aef0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.5;font-size:15px}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.9rem}
+.tabs,.weeks{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 11px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.tabs button,.weeks button{white-space:nowrap}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+:root[data-theme="dark"] button.on{color:#0c1624}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.on{color:#0c1624}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.panel h2{font-size:1.05rem;margin:0 0 8px}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+textarea,input[type=text],input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{min-height:76px;resize:vertical}
+.hint{color:var(--mute);font-size:.85rem;margin:2px 0 0}
+.topic{border-top:1px solid var(--line);padding:10px 0}
+.topic .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.topic .nm{flex:1;min-width:160px;font-weight:600}
+.lv{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.lv button{padding:4px 8px;font-size:.82rem}
+.lv button.sel{color:#fff;border-color:transparent}
+.lv button.sel[data-l="1"]{background:#c98a2b}
+.lv button.sel[data-l="2"]{background:#4a86d6}
+.lv button.sel[data-l="3"]{background:#2c6bc4}
+.lv button.sel[data-l="4"]{background:#173f80}
+.lv button.sel[data-l="0"]{background:#6b7d94}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1}
+.x{border:none;background:none;color:var(--mute);padding:2px 6px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:5px;text-align:center}
+td.s{text-align:left;font-weight:600;white-space:nowrap}
+.cell{display:block;border-radius:6px;padding:6px 0;min-width:30px;color:var(--ink)}
+.wide{overflow-x:auto}
+.q{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.q small{color:var(--mute)}
+.tag{font-size:.78rem;color:var(--mute)}
+.sim{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.sim input[type=number]{width:90px}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--mute);margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tools{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Registro de estudio del bimestre</h1>
+<p class="sub">Lo que ves no cuenta como dominado. Solo cuenta lo que puedes explicar sin mirar o aplicar en un caso.</p>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+<div class="tools">
+<button id="bk">Respaldo / restaurar</button>
+<button id="rs">Borrar todo</button>
+</div>
+<div id="bkbox"></div>
+</div>
+<script>
+var SUBJ=["Bioestadística","Microbiología","Morfofuncional IV","Parasitología","Antropología básica","Redacción y compr. lectora 2"];
+var WEEKS=9;
+var LV=["Sin ver","Leído","Lo entiendo","Lo explico sin mirar","Lo aplico en un caso"];
+var DUE=[0,2,5,12,25];
+var KEY="registro-estudio-v1";
+var S={data:{},cur:"res",wk:1};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.data)S.data=o.data}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({data:S.data}))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function today(){return new Date().toISOString().slice(0,10)}
+function days(a){return Math.floor((Date.parse(today())-Date.parse(a))/864e5)}
+function key(s,w){return s+"|"+w}
+function ent(s,w){var k=key(s,w);if(!S.data[k])S.data[k]={teoria:"",practica:"",topics:[],sims:[]};return S.data[k]}
+function avg(e){if(!e||!e.topics.length)return -1;var t=0;e.topics.forEach(function(x){t+=x.lvl});return t/e.topics.length}
+function tabs(){var h='<button data-t="res" class="'+(S.cur==="res"?"on":"")+'">Resumen</button>';
+SUBJ.forEach(function(s,i){h+='<button data-t="'+i+'" class="'+(S.cur===String(i)?"on":"")+'">'+esc(s)+'</button>'});
+var el=document.getElementById("tabs");el.innerHTML=h;
+el.querySelectorAll("button").forEach(function(b){b.onclick=function(){S.cur=b.dataset.t;render()}})}
+function color(a){if(a<0)return"var(--l0)";return"var(--l"+Math.min(4,Math.round(a))+")"}
+function resumen(){
+var h='<div class="panel"><h2>Dominio por semana</h2><div class="wide"><table><tr><th></th>';
+for(var w=1;w<=WEEKS;w++)h+="<th>S"+w+"</th>";h+="</tr>";
+SUBJ.forEach(function(s,i){h+='<tr><td class="s">'+esc(s)+"</td>";
+for(var w=1;w<=WEEKS;w++){var e=S.data[key(i,w)],a=avg(e);
+h+='<td><button class="cell" data-s="'+i+'" data-w="'+w+'" style="background:'+color(a)+';border:none;width:100%" title="'+(a<0?"Sin temas":a.toFixed(1)+" de 4")+'">'+(a<0?"·":a.toFixed(1))+"</button></td>"}
+h+="</tr>"});
+h+='</table></div><div class="leg">';
+for(var l=0;l<5;l++)h+='<span><i style="background:var(--l'+l+')"></i>'+LV[l]+"</span>";
+h+="</div></div>";
+var due=[];
+SUBJ.forEach(function(s,i){for(var w=1;w<=WEEKS;w++){var e=S.data[key(i,w)];if(!e)continue;
+e.topics.forEach(function(t,j){var d=t.last?days(t.last):999;
+if(t.lvl<4&&d>=DUE[t.lvl]||t.lvl===4&&d>=DUE[4])due.push({i:i,w:w,j:j,t:t,d:d})})}});
+due.sort(function(a,b){return a.t.lvl-b.t.lvl||b.d-a.d});
+h+='<div class="panel"><h2>Para repasar hoy ('+due.length+')</h2>';
+if(!due.length)h+='<p class="hint">Nada pendiente. Registra temas en cada asignatura para que aparezcan aquí.</p>';
+due.slice(0,25).forEach(function(x){
+h+='<div class="q"><div><b>'+esc(x.t.name)+'</b><br><small>'+esc(SUBJ[x.i])+", semana "+x.w+" · "+LV[x.t.lvl]+(x.d<999?" · hace "+x.d+" d":" · nunca repasado")+'</small></div><button data-go="'+x.i+'|'+x.w+'">Abrir</button></div>'});
+if(due.length>25)h+='<p class="hint">Y '+(due.length-25)+" más.</p>";
+h+="</div>";
+var v=document.getElementById("view");v.innerHTML=h;
+v.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){S.cur=b.dataset.s;S.wk=+b.dataset.w;render()}});
+v.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){var p=b.dataset.go.split("|");S.cur=p[0];S.wk=+p[1];render()}})}
+function materia(){
+var i=+S.cur,e=ent(i,S.wk);
+var h='<div class="weeks" id="wks" style="margin-top:12px">';
+for(var w=1;w<=WEEKS;w++)h+='<button data-w="'+w+'" class="'+(w===S.wk?"on":"")+'">Semana '+w+"</button>";
+h+="</div>";
+h+='<div class="panel"><h2>'+esc(SUBJ[i])+" · Semana "+S.wk+"</h2>";
+h+='<label class="f" for="te">Temas vistos en teoría</label><textarea id="te">'+esc(e.teoria)+"</textarea>";
+h+='<label class="f" for="pr">Temas y práctica realizada</label><textarea id="pr">'+esc(e.practica)+"</textarea></div>";
+h+='<div class="panel"><h2>Dominio del tema</h2><p class="hint">Sube de nivel solo si lo lograste sin apuntes: “Lo explico” = lo dijiste en voz alta sin mirar. “Lo aplico” = lo usaste en un caso clínico o simulacro.</p>';
+e.topics.forEach(function(t,j){
+h+='<div class="topic"><div class="row"><span class="nm">'+esc(t.name)+'</span><span class="tag">'+(t.last?"último repaso: "+t.last:"")+'</span><button class="x" data-del="'+j+'" aria-label="Quitar tema">✕</button></div><div class="lv">';
+for(var l=0;l<5;l++)h+='<button data-j="'+j+'" data-l="'+l+'" class="'+(t.lvl===l?"sel":"")+'">'+LV[l]+"</button>";
+h+="</div></div>"});
+h+='<div class="add"><input type="text" id="nt" placeholder="Nombre del tema (ej. Pruebas de hipótesis)"><button id="at">Agregar</button></div></div>';
+h+='<div class="panel"><h2>Simulacros y casos clínicos</h2><div id="sl">';
+e.sims.forEach(function(s,j){h+='<div class="q"><span>'+esc(s.date)+" · "+esc(s.type)+" · <b>"+esc(s.score)+'%</b>'+(s.note?" · "+esc(s.note):"")+'</span><button class="x" data-ds="'+j+'" aria-label="Quitar">✕</button></div>'});
+if(!e.sims.length)h+='<p class="hint">Aún no hay simulacros esta semana. Si no te evalúas, no sabes si dominas.</p>';
+h+='</div><div class="sim"><select id="st" style="font:inherit;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option>Simulacro</option><option>Caso clínico</option><option>Preguntas de práctica</option></select><input type="number" id="sc" min="0" max="100" placeholder="% acierto"><input type="text" id="sn" placeholder="Qué fallaste" style="flex:1;min-width:140px"><button id="as">Registrar</button></div></div>';
+var v=document.getElementById("view");v.innerHTML=h;
+v.querySelectorAll("#wks button").forEach(function(b){b.onclick=function(){S.wk=+b.dataset.w;render()}});
+document.getElementById("te").oninput=function(){e.teoria=this.value;save()};
+document.getElementById("pr").oninput=function(){e.practica=this.value;save()};
+function add(){var inp=document.getElementById("nt"),n=inp.value.trim();if(!n)return;e.topics.push({name:n,lvl:0,last:""});save();render()}
+document.getElementById("at").onclick=add;
+document.getElementById("nt").onkeydown=function(ev){if(ev.key==="Enter")add()};
+v.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){var t=e.topics[+b.dataset.j];t.lvl=+b.dataset.l;t.last=today();save();render()}});
+v.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){e.topics.splice(+b.dataset.del,1);save();render()}});
+document.getElementById("as").onclick=function(){var sc=document.getElementById("sc").value;if(sc==="")return;
+e.sims.push({date:today(),type:document.getElementById("st").value,score:sc,note:document.getElementById("sn").value.trim()});save();render()};
+v.querySelectorAll("[data-ds]").forEach(function(b){b.onclick=function(){e.sims.splice(+b.dataset.ds,1);save();render()}})}
+function render(){tabs();if(S.cur==="res")resumen();else materia()}
+document.getElementById("bk").onclick=function(){
+var box=document.getElementById("bkbox");
+box.innerHTML='<div class="panel"><p class="hint">Copia este texto y guárdalo en tus notas. Para restaurar, pega un respaldo aquí y toca Restaurar.</p><textarea id="bt"></textarea><div class="tools"><button id="br">Restaurar</button></div></div>';
+document.getElementById("bt").value=JSON.stringify({data:S.data});
+var dl=document.createElement("button");dl.textContent="Descargar archivo de respaldo";
+dl.onclick=function(){var b=new Blob([JSON.stringify({data:S.data})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="respaldo-estudio-"+today()+".json";document.body.appendChild(a);a.click();a.remove()};
+var fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";
+fi.onchange=function(){var f=fi.files[0];if(!f)return;var r=new FileReader();r.onload=function(){document.getElementById("bt").value=r.result;document.getElementById("br").click()};r.readAsText(f)};
+var ip=document.createElement("button");ip.textContent="Cargar archivo de respaldo";ip.onclick=function(){fi.click()};
+var tl=box.querySelector(".tools");tl.appendChild(dl);tl.appendChild(ip);
+document.getElementById("br").onclick=function(){try{var o=JSON.parse(document.getElementById("bt").value);if(o&&o.data){S.data=o.data;save();box.innerHTML="";render()}}catch(e){document.getElementById("bt").value="Respaldo inválido. Pega el texto completo."}}};
+document.getElementById("rs").onclick=function(){
+var b=document.getElementById("rs");if(b.dataset.c){S.data={};save();b.textContent="Borrar todo";delete b.dataset.c;render()}else{b.dataset.c=1;b.textContent="Toca otra vez para confirmar"}};
+load();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
